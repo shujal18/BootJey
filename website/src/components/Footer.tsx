@@ -84,23 +84,17 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:text-slate-500">
+        <div className="mt-12 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-6 border-t border-slate-200 dark:border-white/[0.06]">
           <p>
-            © {new Date().getFullYear()} {site.name} · MIT licensed · {new Date().getFullYear()}shujal khanal
+            © {new Date().getFullYear()} {site.name} · MIT licensed
           </p>
-        
-              <p className="mt-2 text-[11px] leading-5 text-emerald-600 dark:text-emerald-400">
-            • Shujal Khanal
-          </p>
-    
-        
-          <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-600">
-            This project is not affiliated with Microsoft, Apple, Canonical, Debian, Fedora, or Linux Mint.
-          </p>
-          <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-600">
-            Operating system images are not bundled; download them from official sources.
+          <p className="flex items-center justify-center gap-2">
+            <span className="text-emerald-600">• Shujal Khanal</span>
           </p>
         </div>
+        <p className="mt-4 text-[11px] leading-5 text-slate-400 dark:text-slate-600">
+          This project is not affiliated with Microsoft, Apple, Canonical, Debian, Fedora, or Linux Mint. Operating system images are not bundled; download them from official sources.
+        </p>
       </div>
     </footer>
   );
