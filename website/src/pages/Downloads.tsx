@@ -89,10 +89,8 @@ export function Downloads() {
     );
   }
 
-  // Empty state - no release yet, just show download cards
-  if (state.status === "empty") {
-    return null; // Download cards will show below with "Not published yet"
-  }
+  // Empty state - no release yet, show download cards with "Not published yet" state
+  // Fall through to the normal render path below
 
   // Ready state with release - show download cards + recommended installer
   return (
