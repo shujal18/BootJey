@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows-x64
+            target: x86_64-pc-windows-msvc
+            arch: x64
+          - os: macos-15
+            label: macos-x64
+            target: x86_64-apple-darwin
+            arch: x64
+          - os: macos-15
+            label: macos-arm64
+            target: aarch64-apple-darwin
+            arch: arm64
+          - os: ubuntu-22.04
+            label: linux-x64
+            target: x86_64-unknown-linux-gnu
+            arch: x64
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl wget file patchelf libssl-dev rpm libfuse2 \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Install frontend dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build and publish installers to a draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "Universal USB Boot Creator ${{ github.ref_name }}"
+          releaseBody: |
+            Installers for Universal USB Boot Creator ${{ github.ref_name }}.
+
+            Assets are built by GitHub Actions from the tagged commit. The
+            `SHA256SUMS-*.txt` files list checksums for the installers in this
+            release.
+
+            **Unsigned builds:** unless the release notes say otherwise, these
+            artifacts are not code-signed or notarized. Windows SmartScreen and
+            macOS Gatekeeper may warn. Verify downloads against the checksums
+            and build from source if you prefer.
+
+            **Requirements:** Windows 10/11 x64, macOS 11+ (Intel or Apple
+            Silicon), or a glibc-based Linux distribution (AppImage, DEB, RPM).
+
+            See https://github.com/${{ github.repository }}/blob/main/docs/installation.md
+            for installation and permission notes. Writing a USB drive requires
+            launching the app with the privileges needed to open raw devices.
+          releaseDraft: true
+          prerelease: false
+          args: --target ${{ matrix.target }}
+
+      - name: Build a macOS PKG installer
+        if: startsWith(matrix.os, 'macos')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          bundle="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          app="$(find "$bundle/macos" -maxdepth 1 -name '*.app' -print -quit)"
+          if [[ -z "$app" ]]; then
+            echo "No .app bundle found under $bundle/macos" >&2
+            exit 1
+          fi
+          pkg="$bundle/macos/Universal-USB-Boot-Creator_${version}_${{ matrix.arch }}.pkg"
+          pkgbuild \
+            --component "$app" \
+            --install-location /Applications \
+            --identifier com.bootjey.universal-usb-boot-creator \
+            --version "$version" \
+            "$pkg"
+          gh release upload "$GITHUB_REF_NAME" "$pkg" --clobber
+
+      - name: Generate and upload SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          out="SHA256SUMS-${{ matrix.label }}.txt"
+          node desktop/scripts/checksums.mjs "$bundle" "$out"
+          find "$bundle" -type f -name '*.sha256' -print0 | while IFS= read -r -d '' sidecar; do
+            gh release upload "$GITHUB_REF_NAME" "$sidecar" --clobber
+          done
+          gh release upload "$GITHUB_REF_NAME" "$out" --clobber

@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-700 antialiased dark:bg-ink-900 dark:text-slate-300;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-brand-600/25 text-slate-900 dark:text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-slate-50 dark:ring-offset-ink-900;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold tracking-tight text-slate-900 dark:text-white;
+    text-wrap: balance;
+  }
+
+  /* Slim scrollbars for docs/nav panels */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme("colors.slate.300") transparent;
+  }
+  .dark * {
+    scrollbar-color: theme("colors.slate.700") transparent;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-soft dark:border-white/10 dark:bg-white/[0.035];
+  }
+
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-glow dark:hover:border-brand-500/40;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300;
+  }
+
+  .link-muted {
+    @apply text-slate-600 transition hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-300;
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        rgb(148 163 184 / 0.12) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgb(148 163 184 / 0.12) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 75%);
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-brand-600 via-brand-500 to-sky-400 bg-clip-text text-transparent dark:from-brand-300 dark:via-brand-400 dark:to-sky-300;
+  }
+
+  /* Long-form docs styling (no typography plugin needed) */
+  .prose-docs {
+    @apply text-[15px] leading-7 text-slate-600 dark:text-slate-300;
+  }
+  .prose-docs > * + * {
+    @apply mt-4;
+  }
+  .prose-docs h2 {
+    @apply mt-10 scroll-mt-28 border-t border-slate-200 pt-8 text-[22px] font-bold dark:border-white/10;
+  }
+  .prose-docs h3 {
+    @apply mt-7 scroll-mt-28 text-lg font-semibold;
+  }
+  .prose-docs p {
+    @apply max-w-[75ch];
+  }
+  .prose-docs a {
+    @apply font-medium text-brand-600 underline decoration-brand-300 underline-offset-2 transition hover:text-brand-700 dark:text-brand-300 dark:decoration-brand-500/40 dark:hover:text-brand-200;
+  }
+  .prose-docs ul {
+    @apply list-disc space-y-1.5 pl-5 marker:text-brand-500;
+  }
+  .prose-docs ol {
+    @apply list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-brand-500;
+  }
+  .prose-docs strong {
+    @apply font-semibold text-slate-900 dark:text-white;
+  }
+  .prose-docs code {
+    @apply rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-brand-700 dark:border-white/10 dark:bg-white/10 dark:text-brand-200;
+  }
+  .prose-docs pre {
+    @apply overflow-x-auto rounded-xl border border-slate-800 bg-ink-900 p-4 text-[13px] leading-6 text-slate-200 shadow-soft dark:border-white/10;
+  }
+  .prose-docs pre code {
+    @apply border-0 bg-transparent p-0 text-inherit;
+  }
+  .prose-docs blockquote {
+    @apply rounded-r-xl border-l-4 border-amber-400 bg-amber-50 px-4 py-3 text-amber-900 dark:bg-amber-400/10 dark:text-amber-200;
+  }
+  .prose-docs blockquote p {
+    @apply m-0;
+  }
+  .prose-docs table {
+    @apply w-full border-collapse overflow-hidden rounded-xl text-left text-sm;
+  }
+  .prose-docs th {
+    @apply border-b border-slate-200 bg-slate-100 px-3 py-2 font-semibold text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-white;
+  }
+  .prose-docs td {
+    @apply border-b border-slate-100 px-3 py-2 align-top dark:border-white/5;
+  }
+  .prose-docs hr {
+    @apply my-8 border-slate-200 dark:border-white/10;
+  }
+  .prose-docs img {
+    @apply rounded-xl border border-slate-200 dark:border-white/10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1120"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="text" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#93C5FD"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.2" r="0.8">
+      <stop stop-color="#2563EB" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="80" y="92" width="104" height="104" rx="28" fill="url(#mark)"/>
+  <g transform="translate(80 92) scale(3.25)" stroke="#fff" stroke-width="1.9" stroke-linecap="round" fill="none">
+    <path d="M16 26V7"/>
+    <path d="M16 16.5 11.5 13M16 16.5 20.5 13"/>
+    <path d="M16 7l-2.4 2.6M16 7l2.4 2.6"/>
+    <circle cx="16" cy="26.4" r="1.9" fill="#fff"/>
+    <rect x="9.6" y="10.4" width="3.8" height="3.8" rx="1" fill="#fff"/>
+    <circle cx="20.6" cy="12.2" r="2.1" fill="#fff"/>
+  </g>
+  <text x="214" y="140" fill="#E2E8F0" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">Universal USB</text>
+  <text x="214" y="178" fill="#64748B" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="4">BOOT CREATOR</text>
+  <text x="80" y="330" fill="#F8FAFC" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800">Create bootable</text>
+  <text x="80" y="415" fill="url(#text)" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800">USB drives easily.</text>
+  <text x="80" y="480" fill="#94A3B8" font-family="Inter, Arial, sans-serif" font-size="26">MBR · GPT · UEFI · Legacy BIOS · Verification</text>
+  <g transform="translate(80 535)">
+    <rect width="270" height="48" rx="12" fill="#2563EB"/>
+    <text x="26" y="31" fill="#fff" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="600">Windows · macOS · Linux</text>
+  </g>
+  <text x="1120" y="574" text-anchor="end" fill="#475569" font-family="Inter, Arial, sans-serif" font-size="20">One Tool. Every OS. Every USB.</text>
+</svg>

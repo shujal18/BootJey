@@ -1,0 +1,71 @@
+name: Feature request
+description: Suggest a capability, platform improvement, or documentation change.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature requests are welcome. Keep the project's honesty constraints in mind: the app must
+        not fake device detection, progress, verification, or download assets.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the user need, not only the proposed implementation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Website
+        - Desktop UI
+        - Device detection
+        - Image probing or validation
+        - Writing and verification
+        - Platform support
+        - Documentation
+        - Build, CI, or packaging
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: safety
+    attributes:
+      label: Safety impact
+      description: Does this change what can be selected, written, or verified?
+      options:
+        - No change to destructive behavior
+        - Changes device selection or filtering
+        - Changes validation or confirmation
+        - Changes writing, flushing, or verification
+        - Not sure
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and discussions first.
+          required: true
+        - label: This request does not ask the app to fake detection, progress, or release assets.
+          required: true

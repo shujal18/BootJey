@@ -1,0 +1,130 @@
+name: Bug report
+description: Report a reproducible problem with the website, desktop app, or build.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. **Do not include serial numbers, private paths with your
+        username, disc images, or anything you are not willing to publish.**
+
+        If this is a security issue, stop and report it privately using the link on the new-issue
+        page instead of opening a public bug.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear description of the problem and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Click ...
+        4. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and error messages
+      description: Paste the exact message shown by the app. Redact paths if needed.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Website
+        - Desktop UI
+        - Device detection
+        - Image probing or validation
+        - Writing, progress, or verification
+        - Logging
+        - Build or release packaging
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Ubuntu / Debian
+        - Fedora
+        - Other Linux
+        - Not applicable (website)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The version shown in About, the release tag, or the commit SHA.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you get the build?
+      options:
+        - GitHub Release (EXE/MSI)
+        - GitHub Release (DMG/PKG)
+        - GitHub Release (AppImage/DEB/RPM)
+        - Built from source
+        - Website preview only
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: USB device and image (optional)
+      description: Device model, capacity, and image name. Do not include serial numbers.
+      placeholder: "SanDisk 32 GB, ubuntu-24.04-desktop-amd64.iso"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (optional)
+      description: Copy from the Logs page. Redact usernames and other private details.
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed secrets, serial numbers, and private data from this report.
+          required: true
+        - label: I did not use this report for a security vulnerability.
+          required: true

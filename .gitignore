@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+target/
+**/target/
+*.tsbuildinfo
+
+# Tauri generated files
+desktop/src-tauri/gen/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+
+# Disk images and installers (never commit test artifacts)
+*.iso
+*.img
+*.dmg
+*.pkg
+*.AppImage
+*.msi
+*.exe
+*.deb
+*.rpm
+
+# Certificates and signing material
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.pem
+*.key
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# npm
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
