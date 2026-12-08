@@ -131,3 +131,70 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "$sidecar" --clobber
           done
           gh release upload "$GITHUB_REF_NAME" "$out" --clobber
+
+  publish:
+    name: Publish Release
+    needs: build
+    if: success()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Verify release exists and has required assets
+        run: |
+          set -euo pipefail
+          TAG="${{ github.ref_name }}"
+
+          # Check that the release exists
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            echo "ERROR: Release $TAG does not exist"
+            exit 1
+          fi
+
+          # Check that Windows installer exists
+          WINDOWS_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*x64*setup*" | wc -l)
+          if [ "$WINDOWS_ASSETS" -eq 0 ]; then
+            echo "ERROR: Windows installer not found in release $TAG"
+            exit 1
+          fi
+
+          # Check that macOS Intel installer exists
+          INTEL_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*x64*.dmg" | wc -l)
+          if [ "$INTEL_ASSETS" -eq 0 ]; then
+            echo "ERROR: macOS Intel installer not found in release $TAG"
+            exit 1
+          fi
+
+          # Check that macOS ARM64 installer exists
+          ARM_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*arm64*.dmg" | wc -l)
+          if [ "$ARM_ASSETS" -eq 0 ]; then
+            echo "ERROR: macOS ARM64 installer not found in release $TAG"
+            exit 1
+          fi
+
+          # Check that Linux installer exists
+          LINUX_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*AppImage*\|*deb*\|*rpm*" | wc -l)
+          if [ "$LINUX_ASSETS" -eq 0 ]; then
+            echo "ERROR: Linux installer not found in release $TAG"
+            exit 1
+          fi
+
+          echo "All required installers present in release $TAG"
+
+      - name: Publish release (remove draft status)
+        run: |
+          set -euo pipefail
+          TAG="${{ github.ref_name }}"
+          gh release edit "$TAG" --draft=false
+          echo "Release $TAG is now public"
+
+      - name: Confirm release is public
+        run: |
+          set -euo pipefail
+          TAG="${{ github.ref_name }}"
+          DRAFT_STATUS=$(gh release view "$TAG" --json draft --jq '.draft')
+          if [ "$DRAFT_STATUS" != "false" ]; then
+            echo "ERROR: Release $TAG is still a draft"
+            exit 1
+          fi
+          echo "Release $TAG is confirmed public (draft: false)"
