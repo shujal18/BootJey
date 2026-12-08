@@ -1,6 +1,6 @@
 [package]
 name = "universal-usb-boot-creator"
-description = "Universal USB Boot Creator desktop application"
+description = "Bootjey desktop application"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.90"

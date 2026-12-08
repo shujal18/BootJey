@@ -34,5 +34,5 @@ pub fn run() {
             commands::clear_logs,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Universal USB Boot Creator");
+        .expect("error while running Bootjey");
 }

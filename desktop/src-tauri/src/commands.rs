@@ -82,7 +82,7 @@ pub fn app_info(app: AppHandle) -> Result<AppInfoDto, ApiError> {
     let log_path = logging::log_path(&app).map_err(ApiError::from)?;
 
     Ok(AppInfoDto {
-        name: "Universal USB Boot Creator".into(),
+        name: "Bootjey".into(),
         version: app.package_info().version.to_string(),
         core_version: bootjey_core::VERSION.to_string(),
         platform: std::env::consts::OS.to_string(),

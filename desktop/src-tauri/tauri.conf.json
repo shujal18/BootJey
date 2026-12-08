@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Universal USB Boot Creator",
+  "productName": "Bootjey",
   "version": "0.1.0",
   "identifier": "com.bootjey.universal-usb-boot-creator",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Universal USB Boot Creator",
+        "title": "Bootjey",
         "width": 1240,
         "height": 840,
         "minWidth": 960,
@@ -32,7 +32,7 @@
     "targets": "all",
     "category": "Utility",
     "shortDescription": "Create bootable USB drives from ISO and raw images",
-    "longDescription": "Universal USB Boot Creator writes ISO and raw/hybrid images to removable USB drives and SD cards on Windows, macOS, and Linux. It validates the target, supports MBR and GPT images, reports real progress, and can verify the written data with SHA-256.",
+    "longDescription": "Bootjey creates bootable USB drives from ISO and raw images. Writes ISO and raw/hybrid images to removable USB drives and SD cards on Windows, macOS, and Linux. Supports MBR and GPT images, reports real progress, and can verify the written data with SHA-256.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
