@@ -88,6 +88,12 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {site.name} · MIT licensed · {new Date().getFullYear()} shujal khanal
           </p>
+          <p className="mt-2 text-[11px] leading-5 text-emerald-600 dark:text-emerald-400">
+            • Shujal Khanal
+          </p>
+          <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-600">
+            This tools is made by Shujal Khanal
+          </p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <a
               href={site.githubUrl}
