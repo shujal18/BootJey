@@ -247,6 +247,18 @@ mod tests {
     use crate::device::test_device;
     use crate::iso::ImageInfo;
 
+    /// A device identifier that is valid on the platform running the tests.
+    /// Path validation is deliberately platform-specific, so tests must not
+    /// assume a Linux path when they run on Windows or macOS.
+    #[cfg(target_os = "linux")]
+    const PLATFORM_DEVICE: &str = "/dev/sdb";
+    #[cfg(target_os = "macos")]
+    const PLATFORM_DEVICE: &str = "/dev/disk2";
+    #[cfg(target_os = "windows")]
+    const PLATFORM_DEVICE: &str = r"\\.\PhysicalDrive2";
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    const PLATFORM_DEVICE: &str = "/dev/sdb";
+
     fn image(scheme: Option<&str>, size: u64) -> ImageInfo {
         ImageInfo {
             path: "/tmp/test.iso".into(),
@@ -291,14 +303,14 @@ mod tests {
 
     #[test]
     fn system_and_non_removable_devices_are_rejected() {
-        let mut device = test_device("/dev/sdb");
+        let mut device = test_device(PLATFORM_DEVICE);
         assert!(check_device_eligible(&device).is_ok());
         device.is_system = true;
         assert!(matches!(
             check_device_eligible(&device),
             Err(CoreError::SystemDisk(_))
         ));
-        let mut device = test_device("/dev/sdb");
+        let mut device = test_device(PLATFORM_DEVICE);
         device.removable = false;
         assert!(matches!(
             check_device_eligible(&device),
@@ -308,7 +320,7 @@ mod tests {
 
     #[test]
     fn capacity_includes_alignment_slack() {
-        let device = test_device("/dev/sdb");
+        let device = test_device(PLATFORM_DEVICE);
         assert!(check_capacity(&device, &image(Some("gpt"), 1024)).is_ok());
         assert!(check_capacity(&device, &image(Some("gpt"), device.size_bytes)).is_err());
     }
