@@ -29,6 +29,72 @@ export function Downloads() {
   const version = state.status === "ready" ? state.release.tag_name : null;
   const releaseUrl = state.status === "ready" ? state.release.html_url : site.releasesUrl;
 
+  // OS detection and installer recommendation
+  const detectedOS = visitor;
+  const detectedArch =
+    visitor === "windows"
+      ? "x64"
+      : visitor === "macos"
+        ? "universal"
+        : visitor === "linux"
+          ? "x64"
+          : "unknown";
+
+  // Find the best installer for the detected OS
+  const recommendedInstaller =
+    downloads?.[detectedOS as keyof typeof downloads]?.[0] ?? null;
+  const recommendedFilename = recommendedInstaller?.filename ?? null;
+  const recommendedSize = recommendedInstaller?.size ?? null;
+
+  // Direct download handler - triggers download without navigating away
+  const handleDownload = (assetUrl: string, filename: string) => {
+    const link = document.createElement("a");
+    link.href = assetUrl;
+    link.target = "_blank";
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // --- State-Based Rendering ---
+  // Loading state
+  if (state.status === "loading") {
+    return (
+      <div className="grid gap-5 md:grid-cols-3">
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="card h-[430px] animate-pulse p-6">
+            <div className="h-12 w-12 rounded-2xl bg-slate-200 dark:bg-white/10" />
+            <div className="mt-6 h-5 w-28 rounded bg-slate-200 dark:bg-white/10" />
+            <div className="mt-3 h-3 w-40 rounded bg-slate-100 dark:bg-white/5" />
+            <div className="mt-8 h-11 w-full rounded-xl bg-slate-100 dark:bg-white/5" />
+            <div className="mt-6 space-y-2">
+              <div className="h-3 w-full rounded bg-slate-100 dark:bg-white/5" />
+              <div className="h-3 w-4/5 rounded bg-slate-100 dark:bg-white/5" />
+              <div className="h-3 w-3/4 rounded bg-slate-100 dark:bg-white/5" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // Error state - show simple message, no banner
+  if (state.status === "error") {
+    return (
+      <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+        <p>Could not reach the GitHub release API. <a href={site.releasesUrl} target="_blank" rel="noopener noreferrer">Open releases page</a> to download manually.</p>
+      </div>
+    );
+  }
+
+  // Empty state - no release yet, just show download cards
+  if (state.status === "empty") {
+    return null; // Download cards will show below with "Not published yet"
+  }
+
+  // Ready state with release - show download cards + recommended installer
   return (
     <div>
       <section className="relative overflow-hidden border-b border-slate-200 dark:border-white/[0.06]">
@@ -95,11 +161,31 @@ export function Downloads() {
           </div>
         )}
 
-        <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-500">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-          Buttons are populated from the GitHub Releases API. If an asset is missing, its button is
-          disabled — this site never substitutes a placeholder download link.
-        </p>
+        {/* Recommendation section - shown when we have a release with a compatible installer */}
+        {state.status === "ready" && recommendedInstaller && (
+          <div className="mt-8 p-4 rounded-xl border border-emerald-200 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+            <p className="text-sm font-medium text-emerald-600 dark:text-emerald-300">
+              Recommended for {detectedOS}
+            </p>
+            <p className="mt-1">{recommendedFilename}</p>
+            {recommendedSize && (
+              <p className="mt-1 text-xs">
+                {recommendedSize > 1024
+                  ? `${(recommendedSize / 1024).toFixed(1)} KB`
+                  : `${recommendedSize} bytes`}
+                </p>
+            )}
+
+            <div className="mt-3">
+              <a
+                href="#"
+                onClick={() => handleDownload(recommendedInstaller.url, recommendedInstaller.filename!)}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-[0_2px_4px_-1px_rgba(37,99,235,0.2)] hover:bg-brand-500">
+                <Download className="h-3.5 w-3.5" /> Download now
+              </a>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
