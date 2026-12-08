@@ -1,4 +1,4 @@
-import { Github, Heart, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { site } from "../lib/site";
 import { Logo } from "./Logo";
@@ -92,27 +92,12 @@ export function Footer() {
             • Shujal Khanal
           </p>
           <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-600">
-            This tools is made by Shujal Khanal
+            This project is not affiliated with Microsoft, Apple, Canonical, Debian, Fedora, or Linux Mint.
           </p>
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <a
-              href={site.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-slate-800 dark:hover:text-slate-300"
-            >
-              <Github className="h-3.5 w-3.5" /> Source
-            </a>
-            <span className="inline-flex items-center gap-1.5">
-              Built with <Heart className="h-3 w-3 text-rose-500" /> and Rust
-            </span>
+          <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-600">
+            Operating system images are not bundled; download them from official sources.
           </p>
         </div>
-        <p className="mt-4 text-[11px] leading-5 text-slate-400 dark:text-slate-600">
-          Universal USB Boot Creator is an independent project. It is not affiliated with,
-          endorsed by, or sponsored by Microsoft, Apple, Canonical, Debian, Fedora, or Linux
-          Mint. Operating system images are not bundled; download them from official sources.
-        </p>
       </div>
     </footer>
   );
