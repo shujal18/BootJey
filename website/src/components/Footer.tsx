@@ -86,13 +86,13 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:text-slate-500">
           <p>
-            © {new Date().getFullYear()} {site.name} · MIT licensed · {new Date().getFullYear()}
+            © {new Date().getFullYear()} {site.name} · MIT licensed · {new Date().getFullYear()}shujal khanal
           </p>
-          <br>
+        
               <p className="mt-2 text-[11px] leading-5 text-emerald-600 dark:text-emerald-400">
             • Shujal Khanal
           </p>
-          </br>
+    
         
           <p className="mt-2 text-[11px] leading-5 text-slate-500 dark:text-slate-600">
             This project is not affiliated with Microsoft, Apple, Canonical, Debian, Fedora, or Linux Mint.
