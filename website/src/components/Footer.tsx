@@ -86,7 +86,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.06] dark:text-slate-500">
           <p>
-            © {new Date().getFullYear()} {site.name} · MIT licensed
+            © {new Date().getFullYear()} {site.name} · MIT licensed · {new Date().getFullYear()} shujal khanal
           </p>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <a
