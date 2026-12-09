@@ -229,8 +229,8 @@ jobs:
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
 
-          DRAFT=$(gh release view "$TAG" --json draft --jq '.draft')
-          PRERELEASE=$(gh release view "$TAG" --json prerelease --jq '.prerelease')
+          DRAFT=$(gh release view "$TAG" --json isDraft --jq '.isDraft')
+          PRERELEASE=$(gh release view "$TAG" --json isPrerelease --jq '.isPrerelease')
 
           if [ "$DRAFT" != "false" ]; then
             echo "ERROR: Release $TAG is still a draft (draft: $DRAFT)"
