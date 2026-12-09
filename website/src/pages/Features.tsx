@@ -61,7 +61,7 @@ const errorHandling = [
   },
   {
     error: "Permission denied",
-    response: "Surface the platform-specific elevation requirement instead of retrying silently.",
+    response: "Ask the OS for elevation at launch and surface the platform-specific requirement instead of retrying silently.",
   },
   {
     error: "Device disconnected mid-write",

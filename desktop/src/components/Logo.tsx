@@ -9,9 +9,9 @@ export function Logo({ className, compact = false }: { className?: string; compa
       </span>
       {!compact && (
         <span className="leading-tight">
-          <span className="block text-[13px] font-bold tracking-tight text-white">Universal USB</span>
+          <span className="block text-[13px] font-bold tracking-tight text-white">BootJey</span>
           <span className="block text-[10px] font-semibold tracking-[0.18em] text-slate-400">
-            BOOT CREATOR
+            USB BOOT CREATOR
           </span>
         </span>
       )}

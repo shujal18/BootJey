@@ -1,7 +1,8 @@
 import { Download, RefreshCw, ShieldCheck } from "lucide-react";
 import { DownloadCard } from "../components/DownloadCard";
-import { detectVisitorPlatform } from "../lib/platform";
+import { detectVisitorPlatform, platformLabels } from "../lib/platform";
 import { collectDownloads } from "../lib/releases";
+import { formatBytes } from "../lib/format";
 import { useLatestRelease } from "../lib/useLatestRelease";
 import { usePageMeta } from "../lib/usePageMeta";
 import { site } from "../lib/site";
@@ -9,7 +10,7 @@ import { site } from "../lib/site";
 export function Downloads() {
   usePageMeta(
     "Downloads",
-    "Download Universal USB Boot Creator for Windows, macOS, and Linux. Links point to real GitHub Release assets only.",
+    "Download BootJey for Windows, macOS, and Linux. Links point to real GitHub Release assets only.",
   );
 
   const { state, refresh } = useLatestRelease();
@@ -22,7 +23,6 @@ export function Downloads() {
   const releaseUrl = state.status === "ready" ? state.release.html_url : site.releasesUrl;
 
   // OS detection and installer recommendation
-  const detectedOS = visitor;
   const recommendedInstaller =
     visitor === "unknown" ? null : (downloads?.[visitor]?.[0] ?? null);
 
@@ -149,14 +149,27 @@ export function Downloads() {
         {state.status === "ready" && recommendedInstaller && (
           <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/10">
             <p className="text-sm font-medium text-emerald-600 dark:text-emerald-300">
-              Recommended for {detectedOS}
+              Recommended for {visitor === "unknown" ? "your system" : platformLabels[visitor]}
             </p>
             <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
               {recommendedInstaller.filename}
+              {recommendedInstaller.size > 0 && (
+                <span className="text-slate-500 dark:text-slate-400">
+                  {" "}
+                  · {formatBytes(recommendedInstaller.size)}
+                </span>
+              )}
             </p>
+            {visitor === "linux" && (
+              <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-300">
+                Prefer the DEB on Ubuntu/Debian, the RPM on Fedora/RHEL, or the AppImage
+                (run <code className="font-mono">chmod +x</code> first) on other distributions.
+              </p>
+            )}
             <a
               href={recommendedInstaller.url}
-              download
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-[0_2px_4px_-1px_rgba(37,99,235,0.2)] hover:bg-brand-500"
             >
               <Download className="h-3.5 w-3.5" /> Download now

@@ -9,20 +9,40 @@ import { Badge } from "./SectionHeading";
 const requirements: Record<PlatformId, string[]> = {
   windows: [
     "Windows 10 or Windows 11 (64-bit)",
-    "Launch as administrator to write",
+    "Accept the UAC prompt when the app launches",
     "USB flash drive of at least the image size",
   ],
   macos: [
     "macOS 11 Big Sur or newer",
     "Intel or Apple Silicon",
-    "Launch with administrator rights to write",
+    "Approve the administrator prompt at launch",
   ],
   linux: [
     "Ubuntu, Debian, Fedora, or compatible distribution",
-    "glibc 2.35+ for the published AppImage",
+    "DEB for Debian/Ubuntu, RPM for Fedora/RHEL",
+    "AppImage builds need chmod +x before running",
     "PolicyKit/udisks2 for safe unmounting",
   ],
 };
+
+const compactArch: Record<string, string> = {
+  x64: "x64",
+  arm64: "arm64",
+  universal: "Universal",
+  unknown: "",
+};
+
+/** Short package-format label, e.g. "DEB", "AppImage", "DMG". */
+function formatName(asset: ClassifiedAsset): string {
+  const extension = asset.filename.split(".").pop()?.toLowerCase() ?? "";
+  return extension === "appimage" ? "AppImage" : extension.toUpperCase();
+}
+
+/** Distinguishes alternatives that share an architecture, e.g. "x64 RPM". */
+function alternativeLabel(asset: ClassifiedAsset): string {
+  const arch = compactArch[asset.arch] ?? archLabels[asset.arch];
+  return [arch, formatName(asset)].filter(Boolean).join(" ") || asset.filename;
+}
 
 export function DownloadCard({
   platform,
@@ -64,7 +84,9 @@ export function DownloadCard({
 
       <h3 className="mt-4 text-lg font-semibold">{name}</h3>
       <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">
-        {asset ? archLabels[asset.arch] : "No installer published in the latest release"}
+        {asset
+          ? `${compactArch[asset.arch] || archLabels[asset.arch]} · ${formatName(asset)}`
+          : "No installer published in the latest release"}
       </p>
 
       {asset ? (
@@ -73,14 +95,19 @@ export function DownloadCard({
             <span className="inline-flex items-center gap-1.5">
               <Package className="h-3.5 w-3.5" /> {asset.filename}
             </span>
-            <span aria-hidden>·</span>
-            <span>{formatBytes(asset.size)}</span>
+            {asset.size > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <span>{formatBytes(asset.size)}</span>
+              </>
+            )}
           </div>
 
           <a
             href={asset.url}
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(37,99,235,0.9)] transition hover:bg-brand-500"
-            download
           >
             <Download className="h-4 w-4" />
             Download for {name}
@@ -124,11 +151,12 @@ export function DownloadCard({
               <a
                 key={alternative.filename}
                 href={alternative.url}
-                download
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-[10px] text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/10 dark:text-slate-400 dark:hover:border-brand-500/40 dark:hover:text-brand-300"
                 title={`${alternative.filename} (${formatBytes(alternative.size)})`}
               >
-                {alternative.arch === "unknown" ? alternative.filename : archLabels[alternative.arch]}
+                {alternativeLabel(alternative)}
               </a>
             ))}
           </div>

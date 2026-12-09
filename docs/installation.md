@@ -1,6 +1,6 @@
 # Installation
 
-Universal USB Boot Creator is a desktop application. The website is only the download and
+BootJey is a desktop application. The website is only the download and
 documentation portal — browsers cannot partition block devices, so there is no web version of the
 writer.
 
@@ -28,15 +28,22 @@ with a release, verify it before running the installer.
 
 ## Running with Privileges per OS
 
+BootJey writes to raw block devices, so it needs administrator/root rights. When it starts without
+them, it asks the operating system for elevation before the main window is usable:
+
+| OS | What you see | If you decline |
+| --- | --- | --- |
+| Windows | A UAC prompt every time the app starts | The app cannot launch; start it again and accept UAC |
+| macOS | The macOS administrator authorization dialog | The app still opens, but writes are blocked until you relaunch and approve |
+| Linux | A PolicyKit (pkexec) password dialog, or a terminal `sudo` prompt | The app still opens, but writes are blocked until you relaunch and approve |
+
 ### Windows
 
 1. Download the `.exe` (installer) or `.msi` package.
 2. Run the installer. SmartScreen may warn about an unsigned build; only continue if you trust the source
    and the published hash matches.
-3. **The app installs per-user.** Version 0.1 does not raise a UAC prompt by itself.
-   - After installation, find the app in the Start menu.
-   - **Right-click the app icon and choose "Run as administrator"** before writing.
-   - If raw device access is denied, the write fails cleanly without touching the device.
+3. **The app installs per-user, but requests administrator level when it launches.** Accept the UAC
+   prompt that appears — without it Windows cannot open raw disk handles.
 4. If Windows cannot see the USB drive, check **Settings → USB Information** in the app and
    reconnect the device.
 
@@ -47,10 +54,9 @@ with a release, verify it before running the installer.
 2. Open the DMG and drag the app into **Applications**, or run the PKG installer.
 3. On first launch, macOS may block an unnotarized build. For a locally built app, right-click →
    **Open**, or allow it in **System Settings → Privacy & Security**.
-4. **Writing requires administrator rights.** Version 0.1 does not prompt from inside the app.
-   - **Quit the app** if it is running.
-   - **Relaunch with elevated privileges**: right-click the app icon → **Open**, or run `sudo` from
-     the terminal before writing.
+4. **The app asks for administrator authorization at launch.** Approve it so BootJey can open
+   `/dev/rdiskN`. If you decline, the app still opens in a limited mode and the write buttons
+   explain why they are disabled.
 5. Published macOS builds should eventually be signed with a Developer ID certificate and notarized.
    Signing status is recorded in each release's notes; do not assume it.
 
@@ -58,27 +64,31 @@ with a release, verify it before running the installer.
 
 Choose the package that matches your distribution:
 
-- **AppImage** — portable; mark it executable (`chmod +x`) and run it.
-  - To write to a USB drive: **right-click the AppImage → Run as Administrator** (or use your
-    desktop's "Open as Administrator" feature), or prefix with `sudo`:
-    `sudo ./Universal-USB-Boot-Creator_*.AppImage`
-- **DEB** — `sudo apt install ./Universal-USB-Boot-Creator_*.deb`
-- **RPM** — `sudo dnf install ./Universal-USB-Boot-Creator-*.rpm`
+- **DEB** — `sudo apt install ./BootJey_*.deb` (recommended on Ubuntu/Debian)
+- **RPM** — `sudo dnf install ./BootJey-*.rpm` (recommended on Fedora/RHEL)
+- **AppImage** — portable; mark it executable with `chmod +x ./BootJey_*.AppImage`, then run it.
+
+At launch the app requests root through PolicyKit (`pkexec`). If no graphical authentication agent
+is available it opens a terminal and runs `sudo` for you. You can always start it from a terminal:
+
+```sh
+sudo ./BootJey_*.AppImage
+```
 
 Tauri apps need WebKitGTK at runtime. On minimal distributions install the equivalent of
 `libwebkit2gtk-4.1-0` and `libgtk-3-0` if the app does not start.
 
-**Raw device access requires root** or a PolicyKit rule. Version 0.1 asks you to relaunch the
-application with elevated privileges before writing; it never silently escalates. See
+**Raw device access requires root** or a PolicyKit rule. The startup prompt is the only escalation
+path; the app never reads a password itself and never installs a privileged helper. See
 [Security model](security.md).
 
 ### Summary of Privilege Requirements
 
 | OS | How to Elevate |
 |---|---|
-| Windows | Right-click app → **Run as administrator** |
-| macOS | Right-click app → **Open** (or `sudo` from terminal) |
-| Linux | `sudo ./app.AppImage` or package manager install |
+| Windows | Accept the UAC prompt when the app launches |
+| macOS | Approve the administrator authorization dialog when the app launches |
+| Linux | Approve the PolicyKit prompt, or start with `sudo ./BootJey_*.AppImage` |
 
 ---
 
@@ -91,7 +101,7 @@ application with elevated privileges before writing; it never silently escalates
 
 ## Uninstall
 
-- **Windows** — Settings → Apps → Universal USB Boot Creator → Uninstall.
+- **Windows** — Settings → Apps → BootJey → Uninstall.
 - **macOS** — move the app from Applications to the Trash.
 - **Linux** — remove the package with your package manager.
 

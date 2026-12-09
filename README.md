@@ -1,8 +1,8 @@
-# Universal USB Boot Creator
+# BootJey
 
 **One Tool. Every OS. Every USB.**
 
-Universal USB Boot Creator is a free, open-source desktop application for writing ISO and raw/hybrid
+BootJey is a free, open-source desktop application for writing ISO and raw/hybrid
 images to USB drives and SD cards on Windows, macOS, and Linux. It validates the image and the target
 before writing, reports real progress, and can verify the result with SHA-256.
 
@@ -16,7 +16,7 @@ before writing, reports real progress, and can verify the result with SHA-256.
 
 ## Project status
 
-This is **v0.1.0**, an early release. The browser website and desktop UI are complete, the core
+This is **v0.1.11**, an early release. The browser website and desktop UI are complete, the core
 library is tested, and the raw-image writing path is implemented. Platform installers are built by
 the release workflow; code signing and notarization require certificates that are not included in
 this repository.
@@ -68,9 +68,10 @@ Writing an image destroys the previous contents of the target drive. The app the
 5. Runs the write as a single guarded job and reports cancellation or partial writes as failures.
 6. Verifies the written data when verification is enabled.
 
-The app must be launched with the privileges needed to access raw devices. It detects permission
-errors and explains how to relaunch; it does not silently escalate or install a privileged helper.
-See [`docs/security.md`](docs/security.md) for the full model.
+The app asks the operating system for the privileges needed to access raw devices when it starts
+(UAC on Windows, administrator authorization on macOS, PolicyKit or `sudo` on Linux). It detects
+permission errors, explains them if you decline, and never reads your password or installs a
+privileged helper. See [`docs/security.md`](docs/security.md) for the full model.
 
 ## How it works
 

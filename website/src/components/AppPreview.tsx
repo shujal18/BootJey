@@ -47,7 +47,7 @@ export function AppPreview() {
           <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
           <div className="ml-3 flex items-center gap-2 text-[11px] font-medium text-slate-400">
             <LogoMark className="h-4 w-4" />
-            Universal USB Creator
+            BootJey
           </div>
           <span className="ml-auto rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
             Preview

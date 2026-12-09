@@ -40,7 +40,7 @@ export function Shell({
             </button>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Universal USB Boot Creator
+                BootJey
               </p>
               <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                 {current?.title ?? "Dashboard"}

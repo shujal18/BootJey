@@ -83,7 +83,7 @@ const faqs = [
   {
     question: "Why does the app need administrator or root access?",
     answer:
-      "Raw block-device access requires elevated privileges. Version 0.1 has no privileged helper, so the app must be launched with administrator/root rights; it never silently escalates. The full target validation still runs immediately before writing, and disk operations are never exposed to remote web content.",
+      "Raw block-device access requires elevated privileges. BootJey asks the operating system for them when it starts (UAC on Windows, administrator authorization on macOS, PolicyKit or sudo on Linux) and never reads your password itself. The full target validation still runs immediately before writing, and disk operations are never exposed to remote web content.",
   },
   {
     question: "Can every ISO use both MBR and GPT?",

@@ -5,7 +5,7 @@ export function LogoMark({ className }: { className?: string }) {
     <svg
       viewBox="0 0 32 32"
       role="img"
-      aria-label="Universal USB Boot Creator logo"
+      aria-label="BootJey logo"
       className={cn("h-8 w-8", className)}
     >
       <defs>
@@ -33,10 +33,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       <LogoMark />
       <span className={cn("flex flex-col leading-none", compact && "sr-only")}>
         <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
-          Universal USB
+          BootJey
         </span>
         <span className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-          Boot Creator
+          USB Boot Creator
         </span>
       </span>
     </span>

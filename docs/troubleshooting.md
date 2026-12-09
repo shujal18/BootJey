@@ -16,16 +16,17 @@ path, and the underlying operating-system error.
 
 ## "Permission denied" when writing
 
-Raw block-device access needs elevated privileges.
+Raw block-device access needs elevated privileges. BootJey asks for them when it starts:
 
-- **Windows** — right-click the app and choose **Run as administrator**, then accept the UAC prompt.
-  Standard accounts without administrator rights cannot write.
-- **macOS** — quit and relaunch the app with administrator rights. Version 0.1 has no in-app
-  authorization prompt; writing `/dev/rdiskN` is denied otherwise.
-- **Linux** — launching the app normally is not enough for raw writes. Version 0.1 requires running
-  it with `sudo` or the equivalent PolicyKit grant; the app reports this instead of failing halfway.
+- **Windows** — accept the UAC prompt shown when the app launches. Standard accounts without
+  administrator rights cannot write.
+- **macOS** — approve the administrator authorization dialog shown at launch. If you declined it,
+  quit the app and start it again, then approve.
+- **Linux** — approve the PolicyKit (pkexec) password dialog shown at launch, or start the app from
+  a terminal with `sudo ./BootJey_*.AppImage`. If you declined, relaunch and approve.
 
-The app never runs an arbitrary shell command. See [Security](security.md).
+The app never runs an arbitrary shell command and never asks for your password itself. See
+[Security](security.md).
 
 ## "Device is busy" or "could not unmount"
 
@@ -83,7 +84,7 @@ An unsigned or unnotarized build is quarantined. For a build you compiled yourse
 quarantine attribute:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Universal USB Boot Creator.app"
+xattr -dr com.apple.quarantine "/Applications/BootJey.app"
 ```
 
 Only do this for builds you trust. Published releases should be signed and notarized; check the

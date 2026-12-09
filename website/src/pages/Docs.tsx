@@ -137,7 +137,7 @@ function Markdown({ body }: { body: string }) {
 function Overview() {
   usePageMeta(
     "Documentation",
-    "Install, use, and troubleshoot Universal USB Boot Creator. Learn how MBR and GPT affect booting.",
+    "Install, use, and troubleshoot BootJey. Learn how MBR and GPT affect booting.",
   );
 
   return (
@@ -213,6 +213,7 @@ function Overview() {
             <li>• Raw image writing with MBR/GPT validation and SHA-256 verification.</li>
             <li>• Removable-device enumeration on Windows, macOS, and Linux.</li>
             <li>• No bundled ISOs; official download links only.</li>
+            <li>• BootJey prompts for administrator/root rights at launch and never stores your password.</li>
             <li>
               • File-copy mode, bootloader installation, automatic updates, and a separate
               privileged helper are <strong>not implemented</strong> in this version.
@@ -247,7 +248,7 @@ export function Docs() {
 
   usePageMeta(
     article ? article.title : "Documentation",
-    article?.description ?? "Universal USB Boot Creator documentation.",
+    article?.description ?? "BootJey documentation.",
   );
 
   const headings = useMemo(() => (article ? extractHeadings(article.body) : []), [article]);

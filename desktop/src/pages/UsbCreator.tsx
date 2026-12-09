@@ -121,7 +121,10 @@ export function UsbCreator() {
     return null;
   }, [selectedDevice, image]);
 
-  const ready = Boolean(selectedDevice && image && backedUp && !capacityProblem);
+  const elevated = appInfo?.elevated ?? true;
+  const ready = Boolean(
+    selectedDevice && image && backedUp && !capacityProblem && elevated,
+  );
 
   return (
     <div>
@@ -365,9 +368,9 @@ export function UsbCreator() {
 
             {appInfo && !appInfo.elevated && (
               <Notice tone="warning" className="mt-3" title="Not running with elevated rights">
-                Raw device access will be denied. Restart the app as administrator (Windows), with
-                administrator authorization (macOS), or with <code className="font-mono">sudo</code>{" "}
-                (Linux).
+                Raw device access will be denied. Quit the app and start it again, then approve the
+                administrator prompt: UAC on Windows, administrator authorization on macOS, or the
+                PolicyKit/sudo prompt on Linux.
               </Notice>
             )}
 
@@ -454,8 +457,9 @@ export function UsbCreator() {
             {!ready && (
               <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-slate-400 dark:text-slate-500">
                 <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                Select a drive, choose an image, and confirm the backup notice to continue. The next
-                step requires typing the device identifier.
+                {!elevated
+                  ? "Administrator/root rights were not granted. Quit the app and start it again, then approve the OS privilege prompt."
+                  : "Select a drive, choose an image, and confirm the backup notice to continue. The next step requires typing the device identifier."}
               </p>
             )}
 

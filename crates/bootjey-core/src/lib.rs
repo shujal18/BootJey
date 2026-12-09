@@ -1,4 +1,4 @@
-//! Core logic for Universal USB Boot Creator.
+//! Core logic for BootJey.
 //!
 //! This crate contains everything that touches disks, images, and validation.
 //! It has no Tauri dependency so it can be compiled and tested on its own.

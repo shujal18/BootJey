@@ -35,7 +35,7 @@ export function About() {
     <div>
       <PageHeader
         title="About"
-        description="Universal USB Boot Creator is a local desktop tool for turning ISO and raw images into bootable USB drives."
+        description="BootJey is a local desktop tool for turning ISO and raw images into bootable USB drives."
       />
 
       <section className="card overflow-hidden">
@@ -50,7 +50,7 @@ export function About() {
             </span>
             <div className="min-w-0">
               <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                Universal USB Boot Creator
+                BootJey
               </h2>
               <p className="mt-1 text-sm font-semibold text-brand-200">
                 One Tool. Every OS. Every USB.

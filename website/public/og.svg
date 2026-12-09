@@ -28,8 +28,8 @@
     <rect x="9.6" y="10.4" width="3.8" height="3.8" rx="1" fill="#fff"/>
     <circle cx="20.6" cy="12.2" r="2.1" fill="#fff"/>
   </g>
-  <text x="214" y="140" fill="#E2E8F0" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700">Universal USB</text>
-  <text x="214" y="178" fill="#64748B" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="4">BOOT CREATOR</text>
+  <text x="214" y="140" fill="#E2E8F0" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700">BootJey</text>
+  <text x="214" y="178" fill="#64748B" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="4">USB BOOT CREATOR</text>
   <text x="80" y="330" fill="#F8FAFC" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800">Create bootable</text>
   <text x="80" y="415" fill="url(#text)" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="800">USB drives easily.</text>
   <text x="80" y="480" fill="#94A3B8" font-family="Inter, Arial, sans-serif" font-size="26">MBR · GPT · UEFI · Legacy BIOS · Verification</text>

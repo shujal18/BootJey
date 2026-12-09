@@ -48,8 +48,8 @@ function extensionOf(filename: string): string {
 
 function archOf(filename: string): ArchId {
   const name = filename.toLowerCase();
-  // Architecture tokens must stand alone. The product name itself contains the
-  // word "Universal", so a bare substring search would misclassify every asset.
+  // Architecture tokens must stand alone, so a bare substring search cannot
+  // accidentally match part of the product name or another token.
   if (/(^|[^a-z0-9])(aarch64|arm64|armv8)([^a-z0-9]|$)/.test(name)) return "arm64";
   if (/(^|[^a-z0-9])(x86_64|x64|amd64)([^a-z0-9]|$)/.test(name)) return "x64";
   if (/(^|[^a-z0-9])universal([^a-z0-9]|$)/.test(name)) return "universal";
@@ -109,6 +109,22 @@ const ARCH_PREFERENCE: Record<PlatformId, ArchId[]> = {
   linux: ["x64", "arm64", "unknown"],
 };
 
+/**
+ * Package format preference per platform. On Linux a native package is a much
+ * better default than an AppImage: the package manager installs it into the
+ * menu and AppImages need an extra `chmod +x` before they can run.
+ */
+const FORMAT_PREFERENCE: Record<PlatformId, string[]> = {
+  windows: ["exe", "msi"],
+  macos: ["dmg", "pkg"],
+  linux: ["deb", "rpm", "appimage"],
+};
+
+function formatRank(platform: PlatformId, filename: string): number {
+  const rank = FORMAT_PREFERENCE[platform].indexOf(extensionOf(filename));
+  return rank === -1 ? Number.MAX_SAFE_INTEGER : rank;
+}
+
 /** Groups installer assets per platform and picks one preferred build each. */
 export function collectDownloads(assets: GithubAsset[]): PlatformDownloads {
   const result: PlatformDownloads = { windows: [], macos: [], linux: [] };
@@ -121,7 +137,9 @@ export function collectDownloads(assets: GithubAsset[]): PlatformDownloads {
     const preference = ARCH_PREFERENCE[platform];
     result[platform].sort((a, b) => {
       const pref = preference.indexOf(a.arch) - preference.indexOf(b.arch);
-      return pref !== 0 ? pref : a.filename.localeCompare(b.filename);
+      if (pref !== 0) return pref;
+      const format = formatRank(platform, a.filename) - formatRank(platform, b.filename);
+      return format !== 0 ? format : a.filename.localeCompare(b.filename);
     });
   }
   return result;

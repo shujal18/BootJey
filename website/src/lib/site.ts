@@ -1,10 +1,10 @@
 export const site = {
-  name: "Universal USB Boot Creator",
+  name: "BootJey",
   shortName: "BootJey",
   tagline: "One Tool. Every OS. Every USB.",
   description:
     "A safe, open-source desktop app for creating bootable USB drives for Windows and Linux.",
-  version: "0.1.8",
+  version: "0.1.11",
   // Change these two values to your own GitHub account/repository before publishing.
   githubOwner: "shujal18",
   githubRepo: "bootjey",

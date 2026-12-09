@@ -36,8 +36,8 @@ jobs:
             echo "Creating draft release $TAG"
             gh release create "$TAG" \
               --draft \
-              --title "Universal USB Boot Creator $TAG" \
-              --notes "Installers for Universal USB Boot Creator $TAG. Assets are built by GitHub Actions from the tagged commit."
+              --title "BootJey $TAG" \
+              --notes "Installers for BootJey $TAG. Assets are built by GitHub Actions from the tagged commit."
           fi
 
           RELEASE_ID=$(gh release view "$TAG" --json databaseId --jq '.databaseId')
@@ -158,7 +158,7 @@ jobs:
             echo "No .app bundle found under $bundle/macos" >&2
             exit 1
           fi
-          pkg="$bundle/macos/Universal-USB-Boot-Creator_${version}_${{ matrix.arch }}.pkg"
+          pkg="$bundle/macos/BootJey_${version}_${{ matrix.arch }}.pkg"
           pkgbuild \
             --component "$app" \
             --install-location /Applications \

@@ -1,7 +1,7 @@
 # Usage guide
 
 This guide walks through creating a bootable USB drive. The same flow applies on Windows, macOS,
-and Linux, but the way you start the app with the required privileges differs.
+and Linux. The app asks the operating system for administrator/root rights when it starts.
 
 > **Warning:** writing an image erases the selected drive completely. Back up anything you care
 > about before you start.

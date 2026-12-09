@@ -1,6 +1,6 @@
 [package]
 name = "bootjey-core"
-description = "Platform disk access, ISO probing, safety validation, and image writing for Universal USB Boot Creator"
+description = "Platform disk access, ISO probing, safety validation, and image writing for BootJey"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Universal USB Boot Creator. This project writes directly to disks, so
+Thanks for helping improve BootJey. This project writes directly to disks, so
 correctness and safety matter more than speed of merge.
 
 ## Before you start

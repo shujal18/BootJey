@@ -31,13 +31,13 @@ const themeOptions: Array<{ mode: ThemeMode; title: string; Icon: typeof Sun }> 
 function elevationHelp(platform: string | undefined): string {
   switch ((platform ?? "").toLowerCase()) {
     case "windows":
-      return "Right-click the app and choose “Run as administrator”. Windows will show a UAC prompt.";
+      return "Accept the UAC prompt that Windows shows when BootJey starts. If you declined it, quit and start the app again.";
     case "macos":
-      return "Quit and relaunch the app with administrator rights. Version 0.1 has no in-app authorization prompt; raw /dev/rdiskN access is denied otherwise.";
+      return "Approve the administrator authorization dialog that macOS shows when BootJey starts. If you declined it, quit and start the app again.";
     case "linux":
-      return "Launch the app from a terminal with sudo (for example: sudo ./universal-usb-boot-creator). Regular users cannot write to /dev/sdX.";
+      return "Approve the PolicyKit (pkexec) password dialog shown at launch, or start the app from a terminal with sudo. Regular users cannot write to /dev/sdX.";
     default:
-      return "Restart the application with administrator/root privileges before writing.";
+      return "Restart the application and approve the administrator/root prompt before writing.";
   }
 }
 
@@ -166,8 +166,9 @@ export function SettingsPage() {
               : elevationHelp(appInfo?.platform)}
           </p>
           <p className="mt-2 text-[11px] leading-5 text-slate-400 dark:text-slate-500">
-            Version 0.1 does not ship a privileged helper. The whole UI process runs elevated
-            during a write.
+            BootJey asks the operating system for elevation at launch and never reads your password
+            itself. It does not ship a separate privileged helper, so the whole process runs elevated
+            while it is open.
           </p>
         </section>
 

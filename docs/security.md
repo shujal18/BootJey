@@ -1,6 +1,6 @@
 # Security model
 
-Universal USB Boot Creator runs with enough privilege to overwrite a raw block device. That makes
+BootJey runs with enough privilege to overwrite a raw block device. That makes
 the trust boundary small and explicit.
 
 ## Threat model
@@ -79,14 +79,15 @@ These checks are implemented in the Rust backend. Nothing in Settings disables t
 ## Privileges
 
 Version 0.1 does not include a setuid or long-running privileged helper. Raw device access requires
-launching the app with elevated rights:
+elevated rights, requested from the operating system when the app starts:
 
-- Windows: UAC elevation
-- macOS: administrator authorization
-- Linux: root (for example `sudo`) because `/dev/sdX` is not writable by regular users
+- Windows: the executable requests administrator level, so UAC prompts on launch
+- macOS: the app shows the macOS administrator authorization dialog on launch
+- Linux: the app requests root through PolicyKit (`pkexec`), falling back to a terminal `sudo` prompt
 
-The app detects permission errors and explains the requirement; it does not attempt a hidden
-escalation. A future release may move the writer into a narrowly scoped helper process with a
+The app never reads or stores your password; authentication is handled entirely by the OS. If you
+decline the prompt the app still opens in a limited mode, detects permission errors, and explains
+the requirement. A future release may move the writer into a narrowly scoped helper process with a
 validated request protocol. Until then, the entire app runs elevated for a write and should be
 closed afterwards.
 

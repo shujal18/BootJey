@@ -29,7 +29,7 @@ describe("classifyAsset", () => {
     const universal = classifyAsset(asset("BootJey_0.1.0_universal.dmg"));
     expect(universal).toMatchObject({ platform: "macos", arch: "universal" });
 
-    const pkg = classifyAsset(asset("Universal-USB-Boot-Creator_0.1.0_arm64.pkg"));
+    const pkg = classifyAsset(asset("BootJey_0.1.0_arm64.pkg"));
     expect(pkg).toMatchObject({ platform: "macos", arch: "arm64", kind: "installer" });
   });
 
@@ -68,22 +68,24 @@ describe("classifyAsset", () => {
 describe("collectDownloads", () => {
   it("groups assets by platform with a stable preference order", () => {
     const downloads = collectDownloads([
-      asset("Universal USB Boot Creator_0.1.0_x64.dmg"),
+      asset("BootJey_0.1.0_x64.dmg"),
       asset("BootJey_aarch64.dmg"),
       asset("BootJey_universal.dmg"),
       asset("BootJey_x64-setup.exe"),
       asset("BootJey_amd64.AppImage"),
       asset("BootJey_amd64.deb"),
+      asset("BootJey-0.1.0-1.x86_64.rpm"),
       asset("BootJey.deb.sig"),
     ]);
 
     expect(downloads.macos.map((a) => a.arch)).toEqual(["universal", "arm64", "x64"]);
     expect(downloads.windows).toHaveLength(1);
     expect(downloads.linux.map((a) => a.filename)).toEqual([
-      "BootJey_amd64.AppImage",
       "BootJey_amd64.deb",
+      "BootJey-0.1.0-1.x86_64.rpm",
+      "BootJey_amd64.AppImage",
     ]);
-    expect(primaryDownload(downloads, "linux")?.filename).toBe("BootJey_amd64.AppImage");
+    expect(primaryDownload(downloads, "linux")?.filename).toBe("BootJey_amd64.deb");
   });
 
   it("returns null for a platform with no published build", () => {
