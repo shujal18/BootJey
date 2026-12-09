@@ -174,9 +174,6 @@ jobs:
           bundle="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
           out="SHA256SUMS-${{ matrix.label }}.txt"
           node desktop/scripts/checksums.mjs "$bundle" "$out"
-          find "$bundle" -type f -name '*.sha256' -print0 | while IFS= read -r -d '' sidecar; do
-            gh release upload "$GITHUB_REF_NAME" "$sidecar" --clobber
-          done
           gh release upload "$GITHUB_REF_NAME" "$out" --clobber
 
   publish:
@@ -207,13 +204,13 @@ jobs:
             fi
           }
 
-          require "\.exe$"          "Windows x64 EXE installer"
-          require "x64\.dmg$"       "macOS Intel (x64) DMG"
-          require "arm64\.dmg$"     "macOS Apple Silicon (arm64) DMG"
-          require "\.pkg$"          "macOS PKG installer"
-          require "AppImage$"       "Linux AppImage"
-          require "\.deb$"          "Linux DEB package"
-          require "\.rpm$"          "Linux RPM package"
+          require "\.exe$"                  "Windows x64 EXE installer"
+          require "x64\.dmg$"               "macOS Intel (x64) DMG"
+          require "(arm64|aarch64)\.dmg$"   "macOS Apple Silicon (arm64) DMG"
+          require "\.pkg$"                  "macOS PKG installer"
+          require "AppImage$"               "Linux AppImage"
+          require "\.deb$"                  "Linux DEB package"
+          require "\.rpm$"                  "Linux RPM package"
 
           if [ "$fail" -ne 0 ]; then
             echo "Release $TAG is incomplete; leaving it as a draft."
