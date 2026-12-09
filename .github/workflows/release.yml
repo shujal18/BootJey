@@ -12,9 +12,41 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  GH_REPO: ${{ github.repository }}
+
 jobs:
+  prepare:
+    name: Prepare draft release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    outputs:
+      release_id: ${{ steps.ensure.outputs.release_id }}
+    steps:
+      - name: Ensure a draft release exists
+        id: ensure
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            echo "Creating draft release $TAG"
+            gh release create "$TAG" \
+              --draft \
+              --title "Universal USB Boot Creator $TAG" \
+              --notes "Installers for Universal USB Boot Creator $TAG. Assets are built by GitHub Actions from the tagged commit."
+          fi
+
+          RELEASE_ID=$(gh release view "$TAG" --json databaseId --jq '.databaseId')
+          echo "release_id=$RELEASE_ID" >> "$GITHUB_OUTPUT"
+          echo "Draft release $TAG has id $RELEASE_ID"
+
   build:
     name: ${{ matrix.label }}
+    needs: prepare
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -69,34 +101,14 @@ jobs:
         working-directory: desktop
         run: npm ci
 
-      - name: Build and publish installers to a draft release
+      - name: Build and upload installers to the draft release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: desktop
           tagName: ${{ github.ref_name }}
-          releaseName: "Universal USB Boot Creator ${{ github.ref_name }}"
-          releaseBody: |
-            Installers for Universal USB Boot Creator ${{ github.ref_name }}.
-
-            Assets are built by GitHub Actions from the tagged commit. The
-            `SHA256SUMS-*.txt` files list checksums for the installers in this
-            release.
-
-            **Unsigned builds:** unless the release notes say otherwise, these
-            artifacts are not code-signed or notarized. Windows SmartScreen and
-            macOS Gatekeeper may warn. Verify downloads against the checksums
-            and build from source if you prefer.
-
-            **Requirements:** Windows 10/11 x64, macOS 11+ (Intel or Apple
-            Silicon), or a glibc-based Linux distribution (AppImage, DEB, RPM).
-
-            See https://github.com/${{ github.repository }}/blob/main/docs/installation.md
-            for installation and permission notes. Writing a USB drive requires
-            launching the app with the privileges needed to open raw devices.
-          releaseDraft: true
-          prerelease: false
+          releaseId: ${{ needs.prepare.outputs.release_id }}
           args: --target ${{ matrix.target }}
 
       - name: Build a macOS PKG installer
@@ -133,68 +145,68 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" "$out" --clobber
 
   publish:
-    name: Publish Release
-    needs: build
-    if: success()
+    name: Publish release
+    needs: [prepare, build]
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Verify release exists and has required assets
+      - name: Verify the release has every required installer
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
+          TAG="${GITHUB_REF_NAME}"
 
-          # Check that the release exists
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
-            echo "ERROR: Release $TAG does not exist"
+          ASSET_NAMES=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          echo "Assets in $TAG:"
+          echo "$ASSET_NAMES"
+          echo
+
+          fail=0
+          require() {
+            local pattern="$1" label="$2"
+            if ! echo "$ASSET_NAMES" | grep -qiE "$pattern"; then
+              echo "ERROR: $label not found in release $TAG"
+              fail=1
+            else
+              echo "OK: $label"
+            fi
+          }
+
+          require "\.exe$"          "Windows x64 EXE installer"
+          require "x64\.dmg$"       "macOS Intel (x64) DMG"
+          require "arm64\.dmg$"     "macOS Apple Silicon (arm64) DMG"
+          require "\.pkg$"          "macOS PKG installer"
+          require "AppImage$"       "Linux AppImage"
+          require "\.deb$"          "Linux DEB package"
+          require "\.rpm$"          "Linux RPM package"
+
+          if [ "$fail" -ne 0 ]; then
+            echo "Release $TAG is incomplete; leaving it as a draft."
             exit 1
           fi
+          echo "All required installers are present."
 
-          # Check that Windows installer exists
-          WINDOWS_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*x64*setup*" | wc -l)
-          if [ "$WINDOWS_ASSETS" -eq 0 ]; then
-            echo "ERROR: Windows installer not found in release $TAG"
-            exit 1
-          fi
-
-          # Check that macOS Intel installer exists
-          INTEL_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*x64*.dmg" | wc -l)
-          if [ "$INTEL_ASSETS" -eq 0 ]; then
-            echo "ERROR: macOS Intel installer not found in release $TAG"
-            exit 1
-          fi
-
-          # Check that macOS ARM64 installer exists
-          ARM_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*arm64*.dmg" | wc -l)
-          if [ "$ARM_ASSETS" -eq 0 ]; then
-            echo "ERROR: macOS ARM64 installer not found in release $TAG"
-            exit 1
-          fi
-
-          # Check that Linux installer exists
-          LINUX_ASSETS=$(gh release list-assets "$TAG" --filter "pattern=*AppImage*\|*deb*\|*rpm*" | wc -l)
-          if [ "$LINUX_ASSETS" -eq 0 ]; then
-            echo "ERROR: Linux installer not found in release $TAG"
-            exit 1
-          fi
-
-          echo "All required installers present in release $TAG"
-
-      - name: Publish release (remove draft status)
+      - name: Publish the release
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
-          gh release edit "$TAG" --draft=false
-          echo "Release $TAG is now public"
+          gh release edit "${GITHUB_REF_NAME}" --draft=false
+          echo "Release ${GITHUB_REF_NAME} is now public."
 
-      - name: Confirm release is public
+      - name: Confirm the release is public and final
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
-          DRAFT_STATUS=$(gh release view "$TAG" --json draft --jq '.draft')
-          if [ "$DRAFT_STATUS" != "false" ]; then
-            echo "ERROR: Release $TAG is still a draft"
+          TAG="${GITHUB_REF_NAME}"
+
+          DRAFT=$(gh release view "$TAG" --json draft --jq '.draft')
+          PRERELEASE=$(gh release view "$TAG" --json prerelease --jq '.prerelease')
+
+          if [ "$DRAFT" != "false" ]; then
+            echo "ERROR: Release $TAG is still a draft (draft: $DRAFT)"
             exit 1
           fi
-          echo "Release $TAG is confirmed public (draft: false)"
+          if [ "$PRERELEASE" != "false" ]; then
+            echo "ERROR: Release $TAG is marked as a prerelease (prerelease: $PRERELEASE)"
+            exit 1
+          fi
+
+          echo "Release $TAG is public and final."

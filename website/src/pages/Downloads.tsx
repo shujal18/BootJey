@@ -1,13 +1,5 @@
-// @ts-nocheck
-import {
-  ArrowRight,
-  Download,
-  PackageOpen,
-  RefreshCw,
-  ShieldCheck,
-} from "lucide-react";
+import { Download, RefreshCw, ShieldCheck } from "lucide-react";
 import { DownloadCard } from "../components/DownloadCard";
-import { ExternalButton, NavButton } from "../components/Button";
 import { detectVisitorPlatform } from "../lib/platform";
 import { collectDownloads } from "../lib/releases";
 import { useLatestRelease } from "../lib/useLatestRelease";
@@ -20,7 +12,7 @@ export function Downloads() {
     "Download Universal USB Boot Creator for Windows, macOS, and Linux. Links point to real GitHub Release assets only.",
   );
 
-  const state = useLatestRelease();
+  const { state, refresh } = useLatestRelease();
   const visitor = detectVisitorPlatform();
 
   // When there is a release, collect real assets; otherwise null so
@@ -31,31 +23,8 @@ export function Downloads() {
 
   // OS detection and installer recommendation
   const detectedOS = visitor;
-  const detectedArch =
-    visitor === "windows"
-      ? "x64"
-      : visitor === "macos"
-        ? "universal"
-        : visitor === "linux"
-          ? "x64"
-          : "unknown";
-
-  // Find the best installer for the detected OS
   const recommendedInstaller =
-    downloads?.[detectedOS as keyof typeof downloads]?.[0] ?? null;
-  const recommendedFilename = recommendedInstaller?.filename ?? null;
-  const recommendedSize = recommendedInstaller?.size ?? null;
-
-  // Direct download handler - triggers download without navigating away
-  const handleDownload = (assetUrl: string, filename: string) => {
-    const link = document.createElement("a");
-    link.href = assetUrl;
-    link.target = "_blank";
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+    visitor === "unknown" ? null : (downloads?.[visitor]?.[0] ?? null);
 
   // --- State-Based Rendering ---
   // Loading state
@@ -79,20 +48,39 @@ export function Downloads() {
     );
   }
 
-  // Error state - show simple message, no banner
+  // Error state - the API could not be reached or returned an unexpected status.
   if (state.status === "error") {
     return (
-      <div className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        <p>Could not reach the GitHub release API. <a href={site.releasesUrl} target="_blank" rel="noopener noreferrer">Open releases page</a> to download manually.</p>
+      <div className="mx-auto mt-6 max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-white/10 dark:bg-white/[0.03]">
+        <ShieldCheck className="mx-auto h-8 w-8 text-slate-400 dark:text-slate-500" />
+        <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
+          Could not reach the GitHub release API.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={refresh}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-500"
+          >
+            <RefreshCw className="h-4 w-4" /> Try again
+          </button>
+          <a
+            href={site.releasesUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/10 dark:text-slate-400 dark:hover:border-brand-500/40 dark:hover:text-brand-300"
+          >
+            Open releases page
+          </a>
+        </div>
       </div>
     );
   }
 
-  // Empty state - no release yet, show download cards with "Not published yet" state
-  // Fall through to the normal render path below
+  // Empty or ready state - render the download cards. When no public release
+  // exists yet the cards show their "Not published yet" state.
+  const isPending = state.status === "empty";
 
-  // Ready state with release - show download cards + recommended installer
   return (
     <div>
       <section className="relative overflow-hidden border-b border-slate-200 dark:border-white/[0.06]">
@@ -114,74 +102,65 @@ export function Downloads() {
       </section>
 
       <section className="container-page py-14">
-        {state.status === "loading" ? (
-          <div className="grid gap-5 md:grid-cols-3">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="card h-[430px] animate-pulse p-6">
-                <div className="h-12 w-12 rounded-2xl bg-slate-200 dark:bg-white/10" />
-                <div className="mt-6 h-5 w-28 rounded bg-slate-200 dark:bg-white/10" />
-                <div className="mt-3 h-3 w-40 rounded bg-slate-100 dark:bg-white/5" />
-                <div className="mt-8 h-11 w-full rounded-xl bg-slate-100 dark:bg-white/5" />
-                <div className="mt-6 space-y-2">
-                  <div className="h-3 w-full rounded bg-slate-100 dark:bg-white/5" />
-                  <div className="h-3 w-4/5 rounded bg-slate-100 dark:bg-white/5" />
-                  <div className="h-3 w-3/4 rounded bg-slate-100 dark:bg-white/5" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid gap-5 md:grid-cols-3">
-            <DownloadCard
-              platform="windows"
-              asset={downloads?.windows[0] ?? null}
-              alternatives={downloads?.windows.slice(1) ?? []}
-              version={version}
-              releaseUrl={releaseUrl}
-              isDetected={visitor === "windows"}
-            />
-            <DownloadCard
-              platform="macos"
-              asset={downloads?.macos[0] ?? null}
-              alternatives={downloads?.macos.slice(1) ?? []}
-              version={version}
-              releaseUrl={releaseUrl}
-              isDetected={visitor === "macos"}
-            />
-            <DownloadCard
-              platform="linux"
-              asset={downloads?.linux[0] ?? null}
-              alternatives={downloads?.linux.slice(1) ?? []}
-              version={version}
-              releaseUrl={releaseUrl}
-              isDetected={visitor === "linux"}
-            />
+        {isPending && (
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+            <span>
+              No public release has been published yet. Builds appear here as soon as the release
+              workflow finishes.
+            </span>
+            <button
+              type="button"
+              onClick={refresh}
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-semibold transition hover:bg-amber-100 dark:border-amber-500/40 dark:hover:bg-amber-500/20"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Check again
+            </button>
           </div>
         )}
 
+        <div className="grid gap-5 md:grid-cols-3">
+          <DownloadCard
+            platform="windows"
+            asset={downloads?.windows[0] ?? null}
+            alternatives={downloads?.windows.slice(1) ?? []}
+            version={version}
+            releaseUrl={releaseUrl}
+            isDetected={visitor === "windows"}
+          />
+          <DownloadCard
+            platform="macos"
+            asset={downloads?.macos[0] ?? null}
+            alternatives={downloads?.macos.slice(1) ?? []}
+            version={version}
+            releaseUrl={releaseUrl}
+            isDetected={visitor === "macos"}
+          />
+          <DownloadCard
+            platform="linux"
+            asset={downloads?.linux[0] ?? null}
+            alternatives={downloads?.linux.slice(1) ?? []}
+            version={version}
+            releaseUrl={releaseUrl}
+            isDetected={visitor === "linux"}
+          />
+        </div>
+
         {/* Recommendation section - shown when we have a release with a compatible installer */}
         {state.status === "ready" && recommendedInstaller && (
-          <div className="mt-8 p-4 rounded-xl border border-emerald-200 bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+          <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/10">
             <p className="text-sm font-medium text-emerald-600 dark:text-emerald-300">
               Recommended for {detectedOS}
             </p>
-            <p className="mt-1">{recommendedFilename}</p>
-            {recommendedSize && (
-              <p className="mt-1 text-xs">
-                {recommendedSize > 1024
-                  ? `${(recommendedSize / 1024).toFixed(1)} KB`
-                  : `${recommendedSize} bytes`}
-                </p>
-            )}
-
-            <div className="mt-3">
-              <a
-                href="#"
-                onClick={() => handleDownload(recommendedInstaller.url, recommendedInstaller.filename!)}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-[0_2px_4px_-1px_rgba(37,99,235,0.2)] hover:bg-brand-500">
-                <Download className="h-3.5 w-3.5" /> Download now
-              </a>
-            </div>
+            <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
+              {recommendedInstaller.filename}
+            </p>
+            <a
+              href={recommendedInstaller.url}
+              download
+              className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white shadow-[0_2px_4px_-1px_rgba(37,99,235,0.2)] hover:bg-brand-500"
+            >
+              <Download className="h-3.5 w-3.5" /> Download now
+            </a>
           </div>
         )}
       </section>
